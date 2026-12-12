@@ -1,0 +1,480 @@
+
+/* ==============================
+   GLOBAL STYLES
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    padding: 45px 20px;
+    background: #f5f7fa;
+    color: #172033;
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+}
+
+/* ==============================
+   MAIN LAYOUT
+============================== */
+
+.converter {
+    width: 100%;
+    max-width: 790px;
+    margin: 0 auto;
+}
+
+/* ==============================
+   HEADER
+============================== */
+
+.converter-header {
+    margin-bottom: 28px;
+}
+
+.converter-header .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+}
+
+.converter-header h1 {
+    margin-bottom: 8px;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: #172033;
+}
+
+.converter-header h1 span {
+    color: #2563eb;
+}
+
+.converter-header p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ==============================
+   MAIN CARDS
+============================== */
+
+.conversion-card,
+.history-card {
+    padding: 28px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035);
+}
+
+.history-card {
+    margin-top: 22px;
+}
+
+/* ==============================
+   FORM ELEMENTS
+============================== */
+
+.amount-field {
+    margin-bottom: 25px;
+}
+
+.currency-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.converter label {
+    display: block;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.converter input,
+.converter select {
+    width: 100%;
+    height: 47px;
+    padding: 0 13px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    color: #172033;
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.15s ease;
+}
+
+.converter input:focus,
+.converter select:focus {
+    border-color: #2563eb;
+    outline: 2px solid rgba(37, 99, 235, 0.10);
+}
+
+.converter select {
+    cursor: pointer;
+}
+
+.converter select option {
+    background: #ffffff;
+    color: #172033;
+}
+
+.amount-field input {
+    height: 55px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.currency-search {
+    height: 40px !important;
+    font-size: 12px !important;
+}
+
+.search-hint {
+    color: #b45309;
+    font-size: 11px;
+}
+
+/* ==============================
+   CURRENCY SELECTION
+============================== */
+
+.currency-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    align-items: center;
+    gap: 15px;
+}
+
+.swap-button {
+    width: 42px;
+    height: 42px;
+    margin-top: 24px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #2563eb;
+    font-size: 23px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.swap-button:hover {
+    background: #e8eefb;
+}
+
+/* ==============================
+   CONVERSION RESULT
+============================== */
+
+.result-panel {
+    margin-top: 27px;
+    padding: 24px 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    text-align: left;
+}
+
+.result-label {
+    display: block;
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.result-panel h2 {
+    color: #172033;
+    font-size: 30px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.result-panel p {
+    margin-top: 9px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* ==============================
+   API INFORMATION
+============================== */
+
+.rate-information {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 17px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.api-credit {
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.api-credit a {
+    color: #2563eb;
+    text-decoration: none;
+}
+
+.api-credit a:hover {
+    text-decoration: underline;
+}
+
+.status-message,
+.error-message {
+    margin-top: 13px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.error-message {
+    color: #dc2626;
+}
+
+/* ==============================
+   HISTORY SECTION
+============================== */
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.history-header .eyebrow {
+    margin-bottom: 8px;
+    color: #64748b;
+    font-size: 10px;
+}
+
+.history-header h2 {
+    margin-bottom: 6px;
+    color: #172033;
+    font-size: 20px;
+}
+
+.history-header p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Percentage change */
+
+.change-badge {
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.positive {
+    color: #15803d;
+    background: #f0fdf4;
+}
+
+.negative {
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+/* Chart controls */
+
+.range-controls {
+    display: flex;
+    gap: 7px;
+    margin: 24px 0 12px;
+}
+
+.range-button {
+    min-width: 45px;
+    padding: 8px 11px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.range-button:hover {
+    background: #f8fafc;
+}
+
+.range-button.active {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+}
+
+/* Chart */
+
+.chart-container {
+    width: 100%;
+    min-height: 220px;
+    overflow: hidden;
+}
+
+.history-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.chart-grid-line {
+    stroke: #e2e8f0;
+    stroke-dasharray: 3 4;
+}
+
+.chart-axis-label {
+    fill: #64748b;
+    font-size: 11px;
+}
+
+.chart-line {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.chart-point {
+    fill: #2563eb;
+    stroke: #ffffff;
+    stroke-width: 2;
+}
+
+.chart-message {
+    min-height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Chart summary */
+
+.chart-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding-top: 17px;
+    margin-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.chart-summary div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.chart-summary span {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.chart-summary strong {
+    color: #172033;
+    font-size: 14px;
+}
+
+.positive-text {
+    color: #15803d !important;
+}
+
+.negative-text {
+    color: #b91c1c !important;
+}
+
+.chart-footnote {
+    margin-top: 17px;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 600px) {
+    body {
+        padding: 25px 12px;
+    }
+
+    .conversion-card,
+    .history-card {
+        padding: 21px 16px;
+    }
+
+    .converter-header h1 {
+        font-size: 29px;
+    }
+
+    .currency-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .swap-button {
+        margin: 0 auto;
+        transform: rotate(90deg);
+    }
+
+    .swap-button:hover {
+        background: #e8eefb;
+    }
+
+    .result-panel h2 {
+        font-size: 25px;
+    }
+
+    .history-header h2 {
+        font-size: 18px;
+    }
+
+    .rate-information {
+        flex-direction: column;
+    }
+
+    .chart-axis-label {
+        font-size: 10px;
+    }
+}
