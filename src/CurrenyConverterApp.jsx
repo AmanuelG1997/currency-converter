@@ -1,8 +1,35 @@
 
+/**
+ * Currency converter application.
+ *
+ * This module loads reference exchange rates and currency metadata from the
+ * Frankfurter API, converts values through USD, and renders historical pair
+ * data as a small SVG chart.
+ *
+ * @module CurrencyConverter
+ */
+
 import { useState, useMemo, useEffect } from "react";
 
+/**
+ * A currency returned by the Frankfurter currencies endpoint.
+ * @typedef {Object} Currency
+ * @property {string} iso_code ISO 4217 currency code.
+ * @property {string} name Human-readable currency name.
+ */
 
-// Currency-to-country mapping for displaying flags
+/**
+ * A historical exchange-rate observation.
+ * @typedef {Object} HistoryPoint
+ * @property {string} date ISO 8601 observation date.
+ * @property {number} rate Exchange rate for the selected currency pair.
+ */
+
+/**
+ * Maps supported ISO currency codes to country codes used to render flags.
+ * The EU pseudo-country code is handled separately as a European Union flag.
+ * @type {Readonly<Record<string, string>>}
+ */
 const currencyCountries = {
     USD: "US", EUR: "EU", GBP: "GB", JPY: "JP",
     ETB: "ET", CAD: "CA", AUD: "AU", CHF: "CH",
@@ -23,7 +50,12 @@ const currencyCountries = {
     LKR: "LK", MUR: "MU", BWP: "BW", ZMW: "ZM"
 };
 
-// Convert country codes into flag emojis
+/**
+ * Converts an ISO currency code into a flag emoji.
+ *
+ * @param {string} currency ISO 4217 currency code.
+ * @returns {string} Regional indicator emoji, or a globe for unknown currencies.
+ */
 function getCurrencyFlag(currency) {
     const country = currencyCountries[currency];
 
@@ -35,7 +67,19 @@ function getCurrencyFlag(currency) {
     );
 }
 
-// Filter currency options by code or full name
+/**
+ * Filters currencies by ISO code or display name.
+ *
+ * The currently selected currency is retained at the start of the result when
+ * it does not match the search term, preventing a select value from becoming
+ * absent while the user is filtering its options.
+ *
+ * @param {Currency[]} currencies Available currency metadata.
+ * @param {string} search Case-insensitive search text.
+ * @param {string} selected Currently selected ISO currency code.
+ * @returns {Currency[]} Matching currencies, with the selected currency first
+ * when it is not matched.
+ */
 function getFilteredCurrencies(currencies, search, selected) {
     const term = search.trim().toLowerCase();
 
@@ -58,9 +102,18 @@ function getFilteredCurrencies(currencies, search, selected) {
     return matching;
 }
 
-// Main application
+/**
+ * Renders the complete currency conversion interface.
+ *
+ * State is split between the live conversion controls, latest-rate metadata,
+ * and the historical chart. Latest rates are refreshed hourly, while
+ * historical points are fetched whenever the pair or selected range changes.
+ *
+ * @returns {JSX.Element} Currency converter interface.
+ */
 export function CurrencyConverter() {
 
+    /** @type {Currency[]} Initial options shown before metadata loads. */
     const fallbackCurrencies = [
         { iso_code: "USD", name: "United States Dollar" },
         { iso_code: "EUR", name: "Euro" },
@@ -68,16 +121,16 @@ export function CurrencyConverter() {
         { iso_code: "JPY", name: "Japanese Yen" }
     ];
 
-    // Main conversion states
+    // Conversion form state.
     const [amount, setAmount] = useState("1");
     const [fromCurrency, setFromCurrency] = useState("USD");
     const [toCurrency, setToCurrency] = useState("EUR");
 
-    // Search states
+    // Independent search terms for the source and target currency controls.
     const [fromSearch, setFromSearch] = useState("");
     const [toSearch, setToSearch] = useState("");
 
-    // API states
+    // Latest-rate API state, including loading and refresh metadata.
     const [rates, setRates] = useState(null);
     const [currencyList, setCurrencyList] = useState(fallbackCurrencies);
     const [ratesLoading, setRatesLoading] = useState(true);
@@ -85,16 +138,23 @@ export function CurrencyConverter() {
     const [rateObservationDate, setRateObservationDate] = useState("");
     const [lastUpdated, setLastUpdated] = useState(null);
 
-    // Historical chart states
+    // Historical-rate API state and selected chart range.
     const [historyData, setHistoryData] = useState([]);
     const [historyRange, setHistoryRange] = useState("3M");
     const [historyLoading, setHistoryLoading] = useState(true);
     const [historyError, setHistoryError] = useState("");
 
-    // 1. Fetch available currency names
+    /**
+     * Loads and alphabetically sorts the currency metadata used by both selects.
+     * Runs once; the component retains the fallback list if this request fails.
+     */
     useEffect(() => {
         const controller = new AbortController();
 
+        /**
+         * Requests supported currency metadata.
+         * @returns {Promise<void>}
+         */
         async function fetchCurrencies() {
             try {
                 const response = await fetch(
@@ -132,11 +192,18 @@ export function CurrencyConverter() {
         return () => controller.abort();
     }, []);
 
-    // 2. Fetch latest exchange rates
+    /**
+     * Loads USD-based latest reference rates and refreshes them hourly.
+     * An abort controller and an active flag prevent stale updates after cleanup.
+     */
     useEffect(() => {
         const controller = new AbortController();
         let active = true;
 
+        /**
+         * Requests latest rates and updates the observation date and refresh status.
+         * @returns {Promise<void>}
+         */
         async function fetchRates() {
             try {
                 const response = await fetch(
@@ -201,7 +268,10 @@ export function CurrencyConverter() {
 
     }, []);
 
-    // Only show currencies supported by the latest rates
+    /**
+     * Restricts the select options to currencies represented by the latest
+     * rates. The complete metadata list remains available until rates arrive.
+     */
     const currencies = useMemo(() => {
         if (!rates) return currencyList;
 
@@ -232,7 +302,11 @@ export function CurrencyConverter() {
             currency.name.toLowerCase().includes(toSearch.trim().toLowerCase())
         );
 
-    // 3. Memoize the amount converted into USD
+    /**
+     * Converts the entered amount to the USD normalization base.
+     * Invalid amounts, missing rates, and a zero source rate produce no result.
+     * @type {number|null}
+     */
     const amountInUSD = useMemo(() => {
 
         if (!rates || amount === "") return null;
@@ -252,21 +326,24 @@ export function CurrencyConverter() {
 
     }, [amount, fromCurrency, rates]);
 
-    // Convert from USD to target currency
+    /** @type {number|null} Final converted amount in the target currency. */
     const convertedAmount =
         amountInUSD !== null && rates &&
         Number.isFinite(rates[toCurrency])
             ? amountInUSD * rates[toCurrency]
             : null;
 
-    // Current exchange rate between the two selected currencies
+    /** @type {number|null} Direct cross-rate for the selected currency pair. */
     const currentRate = rates &&
         rates[fromCurrency] &&
         Number.isFinite(rates[toCurrency])
             ? rates[toCurrency] / rates[fromCurrency]
             : null;
 
-    // 4. Swap currencies
+    /**
+     * Swaps the source and target currencies and clears both search fields.
+     * @returns {void}
+     */
     function swapCurrencies() {
         setFromCurrency(toCurrency);
         setToCurrency(fromCurrency);
@@ -275,10 +352,18 @@ export function CurrencyConverter() {
         setToSearch("");
     }
 
-    // 5. Fetch historical exchange rates
+    /**
+     * Loads historical exchange rates whenever the pair or chart range changes.
+     * Requests one month of daily data or longer ranges with weekly/monthly
+     * grouping, as supported by Frankfurter.
+     */
     useEffect(() => {
         const controller = new AbortController();
 
+        /**
+         * Fetches and normalizes observations for the selected currency pair.
+         * @returns {Promise<void>}
+         */
         async function fetchHistory() {
             setHistoryLoading(true);
             setHistoryError("");
@@ -371,7 +456,11 @@ export function CurrencyConverter() {
 
     }, [fromCurrency, toCurrency, historyRange]);
 
-    // 6. Prepare chart coordinates using useMemo
+    /**
+     * Transforms historical observations into responsive SVG coordinates,
+     * line/area paths, axis bounds, and period-change metadata.
+     * @type {Object|null}
+     */
     const chart = useMemo(() => {
 
         if (historyData.length === 0) return null;
@@ -452,6 +541,11 @@ export function CurrencyConverter() {
 
     }, [historyData]);
 
+    /**
+     * Formats an exchange rate for display with two to four decimal places.
+     * @param {number} value Exchange rate.
+     * @returns {string} Locale-formatted rate.
+     */
     function formatRate(value) {
         return value.toLocaleString("en-US", {
             minimumFractionDigits: 2,
@@ -459,6 +553,11 @@ export function CurrencyConverter() {
         });
     }
 
+    /**
+     * Formats an ISO date as a short month-and-day label.
+     * @param {string} date ISO 8601 date.
+     * @returns {string} Human-readable date.
+     */
     function formatDate(date) {
         return new Date(date + "T00:00:00").toLocaleDateString(
             "en-US",
